@@ -1,0 +1,12 @@
+{
+  "name": "warmconnect",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node backend/src/server.mjs",
+    "test": "node --test backend/test/*.test.mjs",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build"
+  }
+}
