@@ -7,6 +7,8 @@
     "start": "node backend/src/server.mjs",
     "test": "node --test backend/test/*.test.mjs",
     "dev": "npm --prefix frontend run dev",
-    "build": "npm --prefix frontend run build"
+    "build": "npm --prefix frontend run build",
+    "build:cloud": "npm --prefix frontend run build:cloud",
+    "test:aws": "npm --prefix backend/aws test"
   }
 }

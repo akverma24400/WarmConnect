@@ -251,8 +251,12 @@ export function Board({ drive, open, filters, setFilters }) {
           ) : (
             <Empty
               icon={HandHeart}
-              title="All caught up"
-              subtitle="Every donation has a volunteer. Add another donation to the board."
+              title={donations.length ? 'All caught up' : 'Start the winter drive'}
+              subtitle={
+                donations.length
+                  ? 'Every donation has a volunteer. Add another donation to the board.'
+                  : 'Post the first bundle so a volunteer can collect it.'
+              }
               action={() => open('post')}
               label="Post donation"
             />

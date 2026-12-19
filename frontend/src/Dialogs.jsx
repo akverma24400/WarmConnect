@@ -1,3 +1,4 @@
+import { cloud } from './cloud'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -92,6 +93,12 @@ function PostForm({ drive }) {
   }
   return (
     <form onSubmit={post}>
+      {cloud && (
+        <p className="hint">
+          All members can read your pickup location and note. Choose a public meeting point and omit
+          personal contact details.
+        </p>
+      )}
       <Fields data={drive.data} />
       <label>
         Quantity
@@ -157,8 +164,9 @@ function Help() {
         </div>
       ))}
       <p className="hint">
-        Trying it on your own? Switch profiles using the avatar at the top. Neha posted the six sample
-        donations.
+        {cloud
+          ? 'Only another member can reserve your donation. All members can read pickup details, so choose a public meeting point.'
+          : 'Trying it on your own? Switch profiles using the avatar at the top. Neha posted the six sample donations.'}
       </p>
     </div>
   )
@@ -188,7 +196,9 @@ function PickupCode({ item, data }) {
       <p>
         Show this code to <b>{donor}</b> at pickup. Your reservation expires when the timer ends.
       </p>
-      <p className="hint">To try the handoff, switch to {donor} and open My activity → My donations.</p>
+      {!cloud && (
+        <p className="hint">To try the handoff, switch to {donor} and open My activity → My donations.</p>
+      )}
     </>
   )
 }
@@ -307,7 +317,7 @@ function ItemActions({ drive, modal, open, close }) {
           </p>
           {item.status === 'available' && (
             <>
-              <p>Waiting for a volunteer. Switch profiles to try reserving your donation.</p>
+              <p>Waiting for a volunteer. {!cloud && 'Switch profiles to try reserving your donation.'}</p>
               <button className="danger" onClick={() => open('remove', id)}>
                 Remove donation
               </button>
@@ -349,7 +359,7 @@ export function Dialogs({ modal, drive, filters, setFilters, close, open, switch
     close()
   }
   let content
-  if (type === 'profiles')
+  if (!cloud && type === 'profiles')
     content = (
       <div className="profiles">
         <p>Try posting and collecting donations as different people. Each tab remembers its own profile.</p>

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @source "./";
 
 @font-face {
@@ -271,4 +271,59 @@ textarea { resize: vertical; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* The hosted sign-in page uses the same illustrations and colours as the board. */
+.welcome { padding: clamp(30px, 10vh, 100px) 0; }
+.signin-note { display: flex; align-items: center; gap: 9px; color: #425c50; font-size: 15px; }
+.signin-note svg { color: #247261; }
+.signed-in { color: #31594b; background: #dceee7; }
+@media (min-width: 851px) {
+  .welcome .hero { padding-block: 65px; }
+}
+
+.connection-check {
+  display: flex; gap: 7px; align-items: center;
+  margin: 17px 0 -10px; color: #236452; font-size: 14px; font-weight: 650;
+}
+
+/* Sign-up and first visit */
+.welcome { padding: clamp(22px, 5vh, 56px) 0 32px; }
+.welcome .hero { margin: 24px 0 0; }
+.welcome .welcome-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.welcome-actions .outline-btn { min-width: 94px; }
+.verify-email { display: flex; align-items: center; gap: 7px; margin-top: 14px; color:#465749; font-size: 13px; font-weight: 520; }
+.welcome-steps { margin: 38px 0 30px; }
+.welcome-steps h2 { font-size: clamp(26px, 3vw, 33px); }
+.welcome-steps ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:24px; gap:36px; }
+.welcome-steps li { display:flex; gap:14px; align-items:flex-start; }
+.step-icon { display:grid; place-items:center; background:#ffeadb; color:#a83c18; width:46px; height:46px; border-radius:15px; flex:none; }
+.welcome-steps li:nth-child(2) .step-icon { background:#dcefe6; color:#226051; }
+.welcome-steps li:nth-child(3) .step-icon { background:#f9eecd; color:#885317; }
+.welcome-steps h3 { font-size:18px; margin:1px 0 5px; }
+.welcome-steps p { color:#50635c; font-size:15px; line-height:1.5; text-wrap:pretty; }
+.welcome .signin-note { padding-top:18px; border-top:1px solid #dfdfd3; color:#4f615b; font-size:14px; }
+@media (min-width: 851px) {
+  .welcome .hero { padding-block: 49px 50px; }
+}
+@media (max-width: 960px) {
+  .welcome-steps ol { gap: 19px; }
+  .welcome-steps li { gap: 10px; }
+  .welcome-steps p { font-size:14px; }
+  .step-icon { height:38px; width:38px; border-radius:12px; }
+  .step-icon svg { width:20px; }
+}
+@media (max-width: 767px) {
+  .welcome { padding-top: 10px; }
+  .welcome .hero { margin-top: 8px; padding-bottom: 170px; background-size: 100% 100%, auto 49%; }
+  .welcome .welcome-actions { gap:10px; }
+  .welcome-actions .outline-btn { min-width:78px; }
+  .welcome-steps { margin: 26px 3px 22px; }
+  .welcome-steps ol { grid-template-columns:1fr; margin-top:18px; gap:18px; }
+  .welcome-steps li { gap:13px; }
+  .welcome .signin-note { align-items:flex-start; font-size:13px; }
+  .verify-email { font-size:12px; margin-top:13px; }
+}
+@media (max-width: 375px) {
+  .welcome-actions .outline-btn { min-width:72px; }
 }

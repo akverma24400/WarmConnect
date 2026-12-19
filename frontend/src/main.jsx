@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ChevronDown, CircleCheck, Heart, LoaderCircle, RotateCw } from 'lucide-react'
+import { SignIn } from './SignIn'
+import { cloud, signOut } from './cloud'
 import { useDrive } from './useDrive'
 import { Board, Activity, Shelters, defaultFilters, city } from './Board'
 import { Dialogs } from './Dialogs'
@@ -17,8 +19,9 @@ const notices = {
   release: 'Pickup released',
 }
 
-function App({ profile, setProfile }) {
-  const drive = useDrive(profile)
+function App({ profile: localProfile, setProfile }) {
+  const drive = useDrive(localProfile)
+  const profile = cloud ? drive.data?.me : localProfile
   const { data, busy, offline, refresh, error, clearError, act } = drive
   const [page, setPage] = useState(pages[0])
   const [tab, setTab] = useState('My pickups')
@@ -77,11 +80,22 @@ function App({ profile, setProfile }) {
         {offline ? (
           <>
             <h2>Couldn’t reach the pickup board</h2>
-            <p>Start the local server and try again.</p>
+            <p>
+              {cloud
+                ? drive.boardStatus
+                  ? 'The board returned HTTP ' + drive.boardStatus + '.'
+                  : 'Check your connection and try again. If this continues, contact the drive organiser.'
+                : 'Start the local server and try again.'}
+            </p>
             <button className="primary" onClick={refresh}>
               <RotateCw size={18} />
               Try again
             </button>
+            {cloud && (
+              <button className="neutral" onClick={signOut}>
+                Sign out
+              </button>
+            )}
           </>
         ) : (
           <>
@@ -115,23 +129,28 @@ function App({ profile, setProfile }) {
           </nav>
           <button
             className="profile"
-            title="Switch demo profile"
-            aria-label={'Switch demo profile, ' + person.name}
-            onClick={() => open('profiles')}
+            title={cloud ? 'Sign out' : 'Switch demo profile'}
+            aria-label={(cloud ? 'Sign out, ' : 'Switch demo profile, ') + person.name}
+            onClick={cloud ? signOut : () => open('profiles')}
             disabled={busy}
           >
-            <span className={'avatar ' + profile}>
+            <span className={'avatar ' + (cloud ? 'signed-in' : profile)}>
               {person.name
                 .split(' ')
                 .map((n) => n[0])
                 .join('')}
             </span>
             <span className="profile-label">{person.name}</span>
-            <ChevronDown size={16} />
+            {cloud ? 'Sign out' : <ChevronDown size={16} />}
           </button>
         </div>
       </header>
       <main className="wrap">
+        {cloud && !offline && drive.boardStatus >= 200 && drive.boardStatus < 300 && (
+          <div className="connection-check" role="status">
+            <CircleCheck size={17} /> HTTP {drive.boardStatus} · Pickup board connected
+          </div>
+        )}
         {(offline || (error && !modal)) && (
           <div className="error flex flex-wrap items-center gap-3" role="alert">
             {offline ? 'Connection lost. Showing the last available board.' : error}
@@ -163,7 +182,9 @@ function App({ profile, setProfile }) {
           <Heart size={15} fill="currentColor" />
           WarmConnect · {city}
         </span>
-        <button onClick={() => open('profiles')}>Local demo · Switch profile</button>
+        <button onClick={cloud ? signOut : () => open('profiles')}>
+          {cloud ? 'Sign out' : 'Local demo · Switch profile'}
+        </button>
       </footer>
       {modal && (
         <Dialogs
@@ -184,6 +205,12 @@ function App({ profile, setProfile }) {
 
 function Root() {
   const [profile, setProfile] = useState(() => sessionStorage.getItem('warmconnect.profile') || 'ravi')
+  if (cloud)
+    return (
+      <SignIn>
+        <App />
+      </SignIn>
+    )
   return <App key={profile} profile={profile} setProfile={setProfile} />
 }
 createRoot(document.getElementById('root')).render(<Root />)

@@ -1,0 +1,8 @@
+{
+  "name": "warmconnect",
+  "deploy": {
+    "install": "npm --prefix frontend ci --no-audit --no-fund",
+    "build": "cd frontend && node --env-file=.env.example ./node_modules/vite/bin/vite.js build --mode cloud --outDir dist-cloud",
+    "output_directory": "frontend/dist-cloud"
+  }
+}
