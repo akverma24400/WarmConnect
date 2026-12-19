@@ -1,0 +1,8 @@
+{
+  "name": "warmconnect",
+  "deploy": {
+    "install": "node --version",
+    "build": "node build.mjs",
+    "output_directory": "dist"
+  }
+}

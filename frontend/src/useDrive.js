@@ -1,8 +1,10 @@
+import { apiBase, cloud, headers, expire } from './cloud'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 // Reject stale responses if two requests overlap or the active profile changes.
 export function useDrive(profile) {
   const [data, setData] = useState(null)
+  const [boardStatus, setBoardStatus] = useState(null)
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -13,24 +15,45 @@ export function useDrive(profile) {
     if (writing.current) return
     const current = ++revision.current
     try {
-      const response = await fetch('/api/board', {
-        headers: { 'X-Profile': profile },
+      const response = await fetch(apiBase + '/api/board', {
+        headers: headers(profile),
         signal: AbortSignal.timeout(7000),
       })
+      if (cloud && response.status === 401) {
+        expire(401)
+        return
+      }
+      if (current !== revision.current) return
+      if (!response.ok) {
+        setBoardStatus(response.status)
+        setOffline(true)
+        return
+      }
       const board = await response.json()
-      if (!response.ok) throw new Error(board.error)
+      if (!Array.isArray(board?.people) || !Array.isArray(board?.donations) ||
+        !Array.isArray(board?.shelters) || (cloud && !board.people.some(p => p.id === board.me)))
+        throw Error('Invalid board response')
       if (current === revision.current) {
         setData(board)
+        setBoardStatus(response.status)
         setOffline(false)
       }
     } catch {
-      if (current === revision.current) setOffline(true)
+      if (current === revision.current) {
+        setBoardStatus(null)
+        setOffline(true)
+      }
     }
   }, [profile])
 
   useEffect(() => {
     refresh()
-    const timer = setInterval(refresh, 8000)
+    const timer = setInterval(
+      () => {
+        if (!document.hidden) refresh()
+      },
+      cloud ? 20000 : 8000,
+    )
     window.addEventListener('focus', refresh)
     return () => {
       clearInterval(timer)
@@ -56,15 +79,19 @@ export function useDrive(profile) {
     setError('')
     const path = action === 'post' ? '' : '/' + id + '/' + action
     try {
-      const response = await fetch('/api/donations' + path, {
+      const response = await fetch(apiBase + '/api/donations' + path, {
         method: 'POST',
-        headers: { 'X-Profile': profile, 'Content-Type': 'application/json' },
+        headers: { ...headers(profile), 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(10000),
       })
+      if (cloud && response.status === 401) {
+        expire(401)
+        return
+      }
       const board = await response.json()
       if (!response.ok) {
-        setError(board.error)
+        setError(board.error || 'The request failed. Please refresh and try again.')
         return
       }
       setData(board)
@@ -78,5 +105,5 @@ export function useDrive(profile) {
       refresh()
     }
   }
-  return { data, offline, error, clearError: () => setError(''), busy, act, refresh }
+  return { data, boardStatus, offline, error, clearError: () => setError(''), busy, act, refresh }
 }

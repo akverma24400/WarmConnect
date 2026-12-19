@@ -6,3 +6,10 @@ backend/data/
 *.sqlite*
 *.log
 .DS_Store
+dist-cloud/
+*.zip
+*.pem
+*.key
+.aws/
+.aws-sam/
+coverage/
